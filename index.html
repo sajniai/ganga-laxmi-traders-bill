@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a62626">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GLT Bill">
+<title>गंगा लक्ष्मी ट्रेडर्स – Bill App</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Serif+Devanagari:wght@700;800&family=Noto+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --maroon: #a62626; --maroon-dark: #7f1d1d; --bg: #f6f3ef; --card: #fff; --text: #1f2937; --muted: #6b7280; --border: #e5dcd6; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: "Noto Sans Devanagari", "Noto Sans", system-ui, -apple-system, sans-serif; font-size: 16px; }
+.appbar { position: sticky; top: 0; z-index: 20; background: var(--maroon); color: #fff; padding: 12px 16px; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.appbar h1 { margin: 0; font-size: 20px; font-weight: 800; font-family: "Noto Serif Devanagari", serif; }
+.appbar .sub { font-size: 12px; opacity: .9; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 12px 12px 170px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.card h2 { margin: 0 0 10px; font-size: 16px; color: var(--maroon); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+label { display: block; font-size: 13px; font-weight: 600; color: #4b5563; margin: 0 0 4px; }
+input, select { width: 100%; font: inherit; font-size: 17px; padding: 11px 12px; border: 1.5px solid #d6cbc4; border-radius: 10px; background: #fff; color: var(--text); min-height: 48px; }
+input:focus, select:focus { outline: none; border-color: var(--maroon); box-shadow: 0 0 0 3px rgba(166,38,38,.15); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.field { margin-bottom: 10px; }
+.field:last-child { margin-bottom: 0; }
+details.more { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 8px; }
+details.more summary { cursor: pointer; font-weight: 600; color: var(--maroon); padding: 8px 0; list-style: none; font-size: 15px; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::before { content: "▸ "; }
+details.more[open] summary::before { content: "▾ "; }
+details.more .inner { padding-top: 6px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg button { font: inherit; font-size: 16px; font-weight: 700; min-height: 46px; border-radius: 10px; border: 1.5px solid #d6cbc4; background: #fff; color: var(--text); }
+.seg button.on { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+.item { border: 1.5px solid #eadfd8; border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fffdfa; position: relative; }
+.item .ih { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.item .ih .n { font-weight: 700; color: var(--maroon); font-size: 14px; }
+.rm { border: none; background: #fde8e8; color: #b91c1c; width: 38px; height: 38px; border-radius: 50%; font-size: 22px; line-height: 1; font-weight: 700; }
+.calc { margin-top: 10px; display: flex; justify-content: space-between; gap: 8px; background: #f3f4f6; border-radius: 8px; padding: 8px 10px; font-size: 15px; font-weight: 600; }
+.calc .amt { color: #14204a; font-weight: 800; }
+.btn { font: inherit; font-weight: 700; border-radius: 12px; border: none; min-height: 50px; padding: 10px 14px; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn.block { width: 100%; }
+.btn.add { background: #fff; color: var(--maroon); border: 2px dashed var(--maroon); }
+.btn.primary { background: var(--maroon); color: #fff; }
+.btn.primary:active { background: var(--maroon-dark); }
+.btn.secondary { background: #fff; color: var(--maroon); border: 1.5px solid var(--maroon); }
+.btn.dark { background: #14204a; color: #fff; }
+.btn.green { background: #166534; color: #fff; }
+.btn[disabled] { opacity: .55; }
+.err { color: #b91c1c; font-size: 14px; font-weight: 600; margin-top: 6px; display: none; }
+input.bad { border-color: #dc2626; }
+.bottombar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #fff; border-top: 1px solid var(--border); box-shadow: 0 -2px 10px rgba(0,0,0,.08); padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); }
+.bottombar .in { max-width: 640px; margin: 0 auto; }
+.sums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 8px; }
+.sums b { display: block; color: var(--text); font-size: 14px; white-space: nowrap; }
+.sums .gt { color: var(--maroon); }
+.sums .gt b { color: var(--maroon); font-size: 17px; }
+.bottombar .btn { width: 100%; font-size: 18px; min-height: 52px; }
+#billView { display: none; }
+body.show-bill #formView, body.show-bill #bottombar { display: none; }
+body.show-bill #billView { display: block; }
+.billwrap { max-width: 720px; margin: 0 auto; padding: 12px 8px 30px; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+.actions .btn { min-height: 54px; font-size: 16px; }
+.actions .full { grid-column: 1 / -1; font-size: 18px; }
+.actions3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+.actions3 .btn { min-height: 48px; font-size: 15px; padding: 8px 6px; }
+.status { text-align: center; font-size: 14px; color: var(--muted); min-height: 20px; margin: 4px 0 8px; word-break: break-word; }
+.status.ok { color: #166534; font-weight: 600; }
+.status.bad { color: #b91c1c; font-weight: 600; }
+.stage { position: relative; margin: 0 auto; overflow: hidden; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+.stage .bill { position: absolute; left: 0; top: 0; transform-origin: top left; }
+.fallback { margin-top: 12px; text-align: center; }
+.fallback img { width: 100%; border: 1px solid var(--border); }
+.fallback p { font-size: 14px; color: var(--muted); }
+
+/* ======================= BILL (exact template) ======================= */
+.bill {
+  --ink: #a62626; --paper: #ffffff; --line: 0.3mm; --cols: 26% 8% 18% 9% 9% 14% 16%;
+  position: relative; width: 148mm; height: 210mm; padding: 3.5mm 5mm 4mm 5mm;
+  background: var(--paper); overflow: hidden; display: flex; flex-direction: column;
+  color: var(--ink); font-family: "Noto Sans Devanagari", "Mukta", "Noto Sans", sans-serif;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; text-align: left; line-height: normal;
+}
+.bill .topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; font-size: 2.7mm; font-weight: 600; line-height: 1.25; padding: 0 1mm; min-height: 8mm; }
+.bill .topbar .l { text-align: left; padding-top: 0.4mm; }
+.bill .topbar .c { text-align: center; font-weight: 600; }
+.bill .topbar .r { text-align: right; }
+.bill .topbar .num { font-family: "Noto Sans", sans-serif; font-weight: 700; }
+.bill .topbar, .bill .header, .bill .meta, .bill .footer, .bill .signs { flex-shrink: 0; }
+.bill .header { position: relative; border: var(--line) solid var(--ink); border-radius: 3mm; height: 27mm; margin-top: 0.5mm; }
+.bill .side-bracket { position: absolute; left: 1.6mm; top: 15mm; width: 2.2mm; height: 24mm; border: var(--line) solid var(--ink); border-right: none; border-radius: 2mm 0 0 2mm; }
+.bill .badge { position: absolute; left: 1.6mm; top: 1.6mm; width: 30mm; height: 21.5mm; background: var(--ink); color: #fff; border-radius: 2mm; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Noto Sans", sans-serif; text-align: center; line-height: 1.05; }
+.bill .badge .b1 { font-size: 4.6mm; font-weight: 800; letter-spacing: 0.1mm; }
+.bill .badge .b2 { font-size: 3.6mm; font-weight: 600; margin-top: 0.8mm; }
+.bill .badge .b3 { font-size: 3.6mm; font-weight: 600; margin-top: 0.8mm; }
+.bill .hdr-right { position: absolute; left: 33mm; right: 1.5mm; top: 0; bottom: 0; }
+.bill .shop-name { position: absolute; left: 0; right: 0; top: 1.2mm; text-align: center; font-family: "Noto Serif Devanagari", "Martel", serif; font-weight: 800; font-size: 9.2mm; line-height: 1.3; white-space: nowrap; }
+.bill .dbl-rule { position: absolute; left: -0.4mm; right: 0; top: 15.2mm; height: 1.1mm; border-top: 0.25mm solid var(--ink); border-bottom: 0.25mm solid var(--ink); }
+.bill .tagline { position: absolute; left: 50%; top: 13.3mm; transform: translateX(-50%); background: var(--paper); border: var(--line) solid var(--ink); border-radius: 1.6mm; padding: 0.3mm 3.5mm 0.5mm; font-size: 3.6mm; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.bill .address { position: absolute; left: 0; right: 0; bottom: 0.8mm; text-align: center; font-size: 3.1mm; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.bill .meta { font-size: 3.6mm; font-weight: 600; padding: 0 1mm; margin-top: 1.5mm; }
+.bill .meta .row { display: flex; align-items: flex-end; height: 7mm; }
+.bill .meta .lbl { white-space: nowrap; }
+.bill .fill { flex: 1 1 auto; min-width: 4mm; padding: 0 1.5mm; }
+.bill .uline { border-bottom: 0.25mm solid var(--ink); align-self: stretch; }
+.bill .meta .gstin { font-weight: 800; font-size: 3.3mm; white-space: nowrap; padding: 0 2mm; }
+.bill .num { font-family: "Noto Sans", sans-serif; }
+.bill .v { font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-weight: 700; color: #14204a; display: flex; align-items: flex-end; padding-bottom: 0.4mm; white-space: nowrap; overflow: hidden; }
+.bill .meta .v { font-size: 4mm; }
+.bill .grid-wrap { margin-top: 1.5mm; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.bill .table-box { border: 0.4mm solid var(--ink); border-bottom: none; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.bill .thead { display: grid; grid-template-columns: var(--cols); border-bottom: 0.9mm double var(--ink); height: 7.5mm; }
+.bill .thead div { display: flex; align-items: center; justify-content: center; font-size: 3.3mm; font-weight: 600; border-right: 0.3mm solid var(--ink); }
+.bill .thead div:last-child { border-right: none; }
+.bill .tbody { position: relative; flex: 1 1 auto; min-height: 60mm; overflow: hidden; }
+.bill .tbody::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 26% 0 / 0.3mm 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 34% 0 / 0.3mm 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 52% 0 / 0.3mm 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 61% 0 / 0.3mm 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 70% 0 / 0.3mm 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 84% 0 / 0.3mm 100% no-repeat; }
+.bill .tbody .brow { display: grid; grid-template-columns: var(--cols); min-height: 6.5mm; font-size: 3.4mm; color: #14204a; font-weight: 600; }
+.bill .tbody .brow > div { padding: 0.6mm 1.5mm; text-align: center; white-space: nowrap; overflow: hidden; display: flex; align-items: center; justify-content: center; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; }
+.bill .tbody .brow > div:first-child { text-align: left; justify-content: flex-start; }
+.bill .tbody .brow .amt-cell { font-weight: 700; }
+.bill .tbody::before { display: none; }
+.bill .tbody .vl { position: absolute; top: 0; bottom: 0; width: 0.3mm; background: var(--ink); pointer-events: none; }
+.bill .bags-circle { position: absolute; left: 26%; width: 8%; bottom: 2mm; display: flex; justify-content: center; }
+.bill .bags-circle span { display: inline-flex; align-items: center; justify-content: center; min-width: 6.5mm; height: 6.5mm; padding: 0 1mm; border: 0.35mm solid #14204a; border-radius: 50%; color: #14204a; font-weight: 700; font-size: 3.3mm; font-family: "Noto Sans", sans-serif; }
+.bill .stamp { position: absolute; right: 7mm; bottom: 4mm; transform: rotate(-8deg); border: 0.6mm solid #14204a; border-radius: 1.5mm; padding: 0.3mm 3mm 0.6mm; color: #14204a; font-weight: 800; font-size: 6mm; line-height: 1.25; opacity: .9; }
+.bill .footer { display: grid; grid-template-columns: 61% 39%; align-items: start; }
+.bill .bank-box { border: 0.4mm solid var(--ink); border-top-width: 0.3mm; }
+.bill .bank { padding: 1mm 1.5mm 0.6mm; }
+.bill .bank table { border-collapse: collapse; font-family: "Noto Sans", sans-serif; font-size: 3.1mm; font-weight: 700; line-height: 1.35; }
+.bill .bank td { padding: 0; vertical-align: baseline; white-space: nowrap; }
+.bill .bank td.k { width: 21mm; }
+.bill .bank td.s { width: 3mm; text-align: center; }
+.bill .warranty { font-family: "Noto Sans", sans-serif; font-size: 2.6mm; font-weight: 600; padding: 1mm 0 0 1mm; }
+.bill .totals { display: grid; grid-template-columns: 23fr 16fr; grid-template-rows: repeat(3, 6.2mm) 8.5mm; border: 0.4mm solid var(--ink); border-top-width: 0.3mm; border-left-width: 0.3mm; }
+.bill .totals div { border-bottom: 0.3mm solid var(--ink); display: flex; align-items: center; font-size: 3.1mm; font-weight: 600; }
+.bill .totals .lab { padding: 0 2mm; justify-content: space-between; border-right: 0.3mm solid var(--ink); }
+.bill .totals .lab.plain { justify-content: center; }
+.bill .totals .amt { justify-content: center; font-family: "Noto Sans", sans-serif; color: #14204a; font-weight: 700; font-size: 3.4mm; }
+.bill .totals .nob { border-bottom: none; }
+.bill .totals .total-lab { font-size: 3.8mm; font-weight: 700; justify-content: flex-end; padding-right: 3mm; }
+.bill .totals .amt.grand { font-weight: 800; font-size: 4.2mm; }
+.bill .signs { display: grid; grid-template-columns: 1fr 1fr 1.2fr; align-items: end; padding: 2.5mm 2mm 0; font-size: 3.4mm; font-weight: 700; min-height: 11mm; }
+.bill .signs .l { text-align: left; }
+.bill .signs .c { text-align: center; }
+.bill .signs .r { text-align: right; }
+
+#exportHost { position: fixed; left: -10000px; top: 0; width: 148mm; height: 210mm; overflow: hidden; pointer-events: none; }
+
+@page { size: 148mm 210mm; margin: 0; }
+@media print {
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  body > *:not(#printHost) { display: none !important; }
+  #printHost { display: block !important; position: static !important; margin: 0; padding: 0; }
+  #printHost .bill { transform: none !important; position: relative !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <h1>गंगा लक्ष्मी ट्रेडर्स</h1><div class="sub">Bill Maker · बिल बनाएं</div>
+</header>
+
+<main class="wrap" id="formView">
+  <section class="card">
+    <h2>Customer · ग्राहक</h2>
+    <div class="field">
+      <label for="custName">Customer Name · नाम *</label>
+      <input id="custName" type="text" autocomplete="off" placeholder="e.g. जयकीशन लोधी / Jaikishan Lodhi">
+      <div class="err" id="nameErr">Please enter customer name · कृपया ग्राहक का नाम लिखें</div>
+    </div>
+    <div class="field">
+      <label for="dest">Destination · गंतव्य</label>
+      <input id="dest" type="text" autocomplete="off" placeholder="e.g. नेवरी / Nevari">
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Bill details · बिल विवरण</h2>
+    <div class="grid2">
+      <div class="field"><label for="billDate">Date · दिनांक</label><input id="billDate" type="date"></div>
+      <div class="field"><label for="billNo">Bill No. · बिल नं.</label><input id="billNo" type="text" inputmode="numeric" autocomplete="off"></div>
+    </div>
+    <details class="more" id="moreDetails">
+      <summary>More details (optional) · दलाल, हस्ते, GST, बाकी/जमा</summary>
+      <div class="inner">
+        <div class="grid2">
+          <div class="field"><label for="dalal">दलाल</label><input id="dalal" type="text" autocomplete="off"></div>
+          <div class="field"><label for="haste">हस्ते</label><input id="haste" type="text" autocomplete="off"></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label for="lorry">ला. नं.</label><input id="lorry" type="text" autocomplete="off"></div>
+          <div class="field"><label for="sgst">SGST %</label><input id="sgst" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+          <div class="field"><label for="cgst">CGST %</label><input id="cgst" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        </div>
+        <div class="field">
+          <label>Payment status · भुगतान</label>
+          <div class="seg" id="paySeg">
+            <button type="button" data-v="" class="on">None</button>
+            <button type="button" data-v="बाकी">बाकी</button>
+            <button type="button" data-v="जमा">जमा</button>
+          </div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Items · माल <span id="itemCount" style="font-weight:600;color:#6b7280;font-size:13px"></span></h2>
+    <div id="items"></div>
+    <button type="button" class="btn add block" id="addItem">+ Add Another Item · और माल जोड़ें</button>
+    <div class="err" id="itemsErr">Please add at least one item with name, quantity and rate</div>
+  </section>
+
+  <section class="card">
+    <h2>Transport · गाड़ी भाड़ा + तुलाई</h2>
+    <div class="field">
+      <label for="freight">Transportation cost (₹) · गाड़ी भाड़ा + तुलाई</label>
+      <input id="freight" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+    </div>
+  </section>
+</main>
+
+<div class="bottombar" id="bottombar">
+  <div class="in">
+    <div class="sums">
+      <div>Bags<b id="sBags">0</b></div>
+      <div>Weight<b id="sWeight">0 kg</b></div>
+      <div>Items + भाड़ा<b id="sSub">₹0</b></div>
+      <div class="gt">Grand Total<b id="sTotal">₹0</b></div>
+    </div>
+    <button type="button" class="btn primary" id="generateBtn">Generate Bill · बिल बनाएं</button>
+  </div>
+</div>
+
+<datalist id="itemList">
+  <option value="Toor"></option><option value="तूर दाल"></option><option value="मूंग दाल"></option>
+  <option value="उड़द दाल"></option><option value="चना दाल"></option><option value="पीली मसूर"></option>
+  <option value="खड़ी मसूर"></option><option value="मोगर"></option><option value="मटर दाल"></option>
+  <option value="Rice"></option><option value="चावल"></option><option value="चवली"></option><option value="बटला"></option>
+</datalist>
+
+<main class="billwrap" id="billView">
+  <div class="actions">
+    <button type="button" class="btn green full" id="dlPng">⬇ Download Image (PNG)</button>
+    <button type="button" class="btn dark" id="dlPdf">⬇ Download PDF</button>
+    <button type="button" class="btn secondary" id="shareBtn">↗ Share</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="stage" id="stage"><div id="billHolder"></div></div>
+  <div class="actions3">
+    <button type="button" class="btn secondary" id="printBtn">🖨 Print</button>
+    <button type="button" class="btn secondary" id="editBtn">✎ Edit Bill</button>
+    <button type="button" class="btn primary" id="newBtn">＋ New Bill</button>
+  </div>
+  <div class="fallback" id="fallback" style="display:none"></div>
+</main>
+
+<div id="exportHost" aria-hidden="true"></div>
+<div id="printHost" aria-hidden="true" style="display:none"></div>
+
+<script src="vendor/html2canvas.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+function num(v) {
+  if (v === null || v === undefined) return 0;
+  var s = String(v).replace(/,/g, '').replace(/[०-९]/g, function (d) { return String(d.charCodeAt(0) - 0x0966); }).trim();
+  if (s === '') return 0;
+  var n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+function fmtNum(n) { n = r2(n); return (Math.round(n) === n) ? String(n) : n.toFixed(2).replace(/0$/, ''); }
+function fmtINR(n) { return '₹' + r2(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function todayISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function fmtDate(iso) { if (!iso) return ''; var p = iso.split('-'); if (p.length !== 3) return iso; return p[2] + '/' + p[1] + '/' + p[0].slice(2); }
+function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+var LS_NEXT = 'glt_next_bill_no', LS_DRAFT = 'glt_draft';
+var payStatus = '';
+var generatedBillNo = null;
+
+function nextBillNo() { var n = parseInt(lsGet(LS_NEXT, '1'), 10); return isFinite(n) && n > 0 ? n : 1; }
+
+function itemCard(data) {
+  data = data || {};
+  var d = document.createElement('div');
+  d.className = 'item';
+  d.innerHTML =
+    '<div class="ih"><span class="n"></span><button type="button" class="rm" aria-label="Remove item">×</button></div>' +
+    '<div class="field"><label>Item · नाम वस्तु</label><input type="text" class="i-name" list="itemList" autocomplete="off" placeholder="e.g. मूंग दाल / Toor"></div>' +
+    '<div class="grid2">' +
+      '<div class="field"><label>Quantity · नग (bags)</label><input type="text" class="i-qty" inputmode="decimal" autocomplete="off" value="1"></div>' +
+      '<div class="field"><label>Weight of 1 bag (kg)</label><input type="text" class="i-bw" inputmode="decimal" autocomplete="off" value="30"></div>' +
+    '</div>' +
+    '<div class="grid2">' +
+      '<div class="field"><label>Brand · ब्राण्ड (optional)</label><input type="text" class="i-brand" autocomplete="off"></div>' +
+      '<div class="field"><label>Rate per quintal · भाव</label><input type="text" class="i-rate" inputmode="decimal" autocomplete="off" placeholder="₹ / क्विं"></div>' +
+    '</div>' +
+    '<div class="calc"><span>Weight: <span class="c-w">0</span> kg</span><span class="amt">Amount: <span class="c-a">₹0</span></span></div>';
+  d.querySelector('.i-name').value = data.name || '';
+  d.querySelector('.i-qty').value = data.qty !== undefined ? data.qty : '1';
+  d.querySelector('.i-bw').value = data.bw !== undefined ? data.bw : '30';
+  d.querySelector('.i-brand').value = data.brand || '';
+  d.querySelector('.i-rate').value = data.rate || '';
+  d.querySelector('.rm').addEventListener('click', function () { d.remove(); renumber(); recalc(); saveDraft(); });
+  return d;
+}
+function renumber() {
+  var cards = document.querySelectorAll('#items .item');
+  cards.forEach(function (c, i) { c.querySelector('.n').textContent = 'Item ' + (i + 1); c.querySelector('.rm').style.display = cards.length > 1 ? '' : 'none'; });
+  $('itemCount').textContent = cards.length + (cards.length > 1 ? ' items' : ' item');
+}
+function addItem(data, focus) {
+  var c = itemCard(data);
+  $('items').appendChild(c);
+  renumber(); recalc();
+  if (focus) { c.querySelector('.i-name').focus(); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  return c;
+}
+function readItems() {
+  return Array.prototype.map.call(document.querySelectorAll('#items .item'), function (c) {
+    var qty = num(c.querySelector('.i-qty').value), bw = num(c.querySelector('.i-bw').value), rate = num(c.querySelector('.i-rate').value);
+    var w = r2(qty * bw), amt = r2(w * rate / 100);
+    return { el: c, name: c.querySelector('.i-name').value.trim(), brand: c.querySelector('.i-brand').value.trim(), qty: qty, bw: bw, rate: rate, weight: w, amount: amt };
+  });
+}
+function compute() {
+  var items = readItems().filter(function (it) { return it.name && it.qty > 0 && it.rate > 0; });
+  var bags = 0, weight = 0, sub = 0;
+  items.forEach(function (it) { bags += it.qty; weight += it.weight; sub += it.amount; });
+  sub = r2(sub); weight = r2(weight); bags = r2(bags);
+  var freight = r2(num($('freight').value));
+  var sp = num($('sgst').value), cp = num($('cgst').value);
+  var sgst = r2(sub * sp / 100), cgst = r2(sub * cp / 100);
+  var total = r2(sub + sgst + cgst + freight);
+  return { items: items, bags: bags, weight: weight, sub: sub, freight: freight, sp: sp, cp: cp, sgst: sgst, cgst: cgst, total: total };
+}
+function recalc() {
+  readItems().forEach(function (it) {
+    it.el.querySelector('.c-w').textContent = fmtNum(it.weight);
+    it.el.querySelector('.c-a').textContent = fmtINR(it.amount);
+  });
+  var t = compute();
+  $('sBags').textContent = fmtNum(t.bags);
+  $('sWeight').textContent = fmtNum(t.weight) + ' kg';
+  $('sSub').textContent = fmtINR(t.sub) + (t.freight ? ' + ' + fmtINR(t.freight) : '');
+  $('sTotal').textContent = fmtINR(t.total);
+}
+
+function collectForm() {
+  return {
+    name: $('custName').value, dest: $('dest').value, date: $('billDate').value, billNo: $('billNo').value,
+    dalal: $('dalal').value, haste: $('haste').value, lorry: $('lorry').value, sgst: $('sgst').value, cgst: $('cgst').value,
+    freight: $('freight').value, pay: payStatus,
+    items: Array.prototype.map.call(document.querySelectorAll('#items .item'), function (c) {
+      return { name: c.querySelector('.i-name').value, qty: c.querySelector('.i-qty').value, bw: c.querySelector('.i-bw').value, brand: c.querySelector('.i-brand').value, rate: c.querySelector('.i-rate').value };
+    })
+  };
+}
+function saveDraft() { lsSet(LS_DRAFT, JSON.stringify(collectForm())); }
+function setPay(v) {
+  payStatus = v || '';
+  document.querySelectorAll('#paySeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === payStatus); });
+}
+function applyForm(f) {
+  f = f || {};
+  $('custName').value = f.name || ''; $('dest').value = f.dest || '';
+  $('billDate').value = f.date || todayISO();
+  $('billNo').value = (f.billNo !== undefined && f.billNo !== '') ? f.billNo : String(nextBillNo());
+  $('dalal').value = f.dalal || ''; $('haste').value = f.haste || ''; $('lorry').value = f.lorry || '';
+  $('sgst').value = f.sgst || ''; $('cgst').value = f.cgst || ''; $('freight').value = f.freight || '';
+  setPay(f.pay || '');
+  $('items').innerHTML = '';
+  var its = (f.items && f.items.length) ? f.items : [{}];
+  its.forEach(function (it) { addItem(it); });
+  if (f.dalal || f.haste || f.lorry || f.sgst || f.cgst || f.pay) $('moreDetails').open = true;
+  recalc();
+}
+
+function billHTML(d) {
+  var rows = d.items.map(function (it) {
+    return '<div class="brow"><div>' + esc(it.name) + '</div><div>' + fmtNum(it.qty) + '</div><div>' + esc(it.brand) + '</div><div></div><div>' + fmtNum(it.weight) + '</div><div>' + fmtNum(it.rate) + '</div><div class="amt-cell">' + fmtNum(it.amount) + '</div></div>';
+  }).join('');
+  var party = d.name + (d.dest ? ' (' + d.dest + ')' : '');
+  return '<div class="bill">' +
+  '<div class="topbar"><div class="l">Mob. : <span class="num">9770066836</span> (Jagdish)</div>' +
+  '<div class="c">॥ श्री साँवरिया सेठ ॥<br>न्याय क्षेत्र इन्दौर रहेगा ।</div>' +
+  '<div class="r"><span class="num">Mob. : 8602129721</span> (Sagar)<br><span class="num">7987225471</span></div></div>' +
+  '<div class="side-bracket"></div>' +
+  '<div class="header"><div class="badge"><div class="b1">MY ROLEX</div><div class="b2">Premium</div><div class="b3">Basmati Rice</div></div>' +
+  '<div class="hdr-right"><div class="shop-name">गंगा लक्ष्मी ट्रेडर्स</div><div class="dbl-rule"></div>' +
+  '<div class="tagline">चांवल, पोहा व दालों के व्यापारी</div><div class="address">43/5, श्रद्धानंद मार्ग, छावनी, इन्दौर - 452 001</div></div></div>' +
+  '<div class="meta">' +
+  '<div class="row"><span class="lbl">बिल नं.</span><span class="fill v" data-field="bill_no">' + esc(d.billNo) + '</span>' +
+  '<span class="gstin">GSTIN : <span class="num">23AHPPM5362D1ZD</span></span><span class="fill"></span>' +
+  '<span class="lbl">दिनांक</span><span class="uline v" data-field="date" style="width:24mm">' + esc(fmtDate(d.date)) + '</span></div>' +
+  '<div class="row"><span class="lbl">मेसर्स</span><span class="fill uline v" data-field="party">' + esc(party) + '</span></div>' +
+  '<div class="row"><span class="lbl">दलाल</span><span class="fill uline v" data-field="dalal">' + esc(d.dalal) + '</span>' +
+  '<span class="lbl">हस्ते</span><span class="fill uline v" data-field="haste">' + esc(d.haste) + '</span>' +
+  '<span class="lbl">ला. नं.</span><span class="fill uline v" data-field="lorry_no" style="flex:0.8">' + esc(d.lorry) + '</span></div>' +
+  '</div>' +
+  '<div class="grid-wrap"><div class="table-box">' +
+  '<div class="thead"><div>नाम वस्तु</div><div>नग</div><div>ब्राण्ड</div><div>HSN</div><div>वजन</div><div>भाव प्रति क्विं</div><div>रकम</div></div>' +
+  '<div class="tbody">' + rows +
+  '<i class="vl" style="left:26%"></i><i class="vl" style="left:34%"></i><i class="vl" style="left:52%"></i><i class="vl" style="left:61%"></i><i class="vl" style="left:70%"></i><i class="vl" style="left:84%"></i>' +
+  (d.bags > 0 ? '<div class="bags-circle"><span>' + fmtNum(d.bags) + '</span></div>' : '') +
+  (d.pay ? '<div class="stamp">' + esc(d.pay) + '</div>' : '') +
+  '</div></div>' +
+  '<div class="footer"><div><div class="bank-box"><div class="bank"><table>' +
+  '<tr><td class="k">Bank Name</td><td class="s">:</td><td>Union Bank of India</td></tr>' +
+  '<tr><td class="k">Branch</td><td class="s">:</td><td>Chhawani, Indore</td></tr>' +
+  '<tr><td class="k">A/c No.</td><td class="s">:</td><td>165813100000557</td></tr>' +
+  '<tr><td class="k">IFSC Code</td><td class="s">:</td><td>UBIN0532631</td></tr>' +
+  '</table></div></div><div class="warranty">*Above goods are sold as per warranty.</div></div>' +
+  '<div class="totals">' +
+  '<div class="lab"><span>SGST@' + (d.sp > 0 ? ' <span class="num" style="color:#14204a">' + fmtNum(d.sp) + '</span>' : '') + '</span><span>%</span></div><div class="amt" data-field="sgst">' + (d.sgst > 0 ? fmtNum(d.sgst) : '') + '</div>' +
+  '<div class="lab"><span>CGST@' + (d.cp > 0 ? ' <span class="num" style="color:#14204a">' + fmtNum(d.cp) + '</span>' : '') + '</span><span>%</span></div><div class="amt" data-field="cgst">' + (d.cgst > 0 ? fmtNum(d.cgst) : '') + '</div>' +
+  '<div class="lab plain">गाड़ी भाड़ा + तुलाई</div><div class="amt" data-field="freight">' + (d.freight > 0 ? fmtNum(d.freight) : '') + '</div>' +
+  '<div class="lab total-lab nob">टोटल</div><div class="amt grand nob" data-field="total">' + fmtNum(d.total) + '</div>' +
+  '</div></div></div>' +
+  '<div class="signs"><div class="l">हस्ताक्षर खरीददार</div><div class="c">हस्ताक्षर विक्रेता</div><div class="r">वास्ते : गंगा लक्ष्मी ट्रेडर्स</div></div>' +
+  '</div>';
+}
+
+function fitRows(bill) {
+  var body = bill.querySelector('.tbody');
+  var rows = bill.querySelectorAll('.tbody .brow');
+  var mm = bill.offsetWidth / 148;
+  var reserve = (bill.querySelector('.stamp') ? 17 * mm : (bill.querySelector('.bags-circle') ? 9 * mm : 0));
+  var avail = body.clientHeight - reserve;
+  if (rows.length) {
+    var per = avail / rows.length;
+    rows.forEach(function (r) {
+      if (per < r.offsetHeight) {
+        r.style.minHeight = Math.max(per, 10) + 'px';
+        r.style.height = Math.max(per, 10) + 'px';
+        r.style.fontSize = Math.max(Math.min(per * 0.55, 13), 7) + 'px';
+      }
+    });
+  }
+  bill.querySelectorAll('.tbody .brow > div, .meta .v').forEach(function (c) {
+    var guard = 0;
+    while (c.scrollWidth > c.clientWidth + 1 && guard < 12) {
+      var fs = parseFloat(getComputedStyle(c).fontSize);
+      c.style.fontSize = (fs * 0.92) + 'px'; guard++;
+    }
+  });
+}
+
+var currentBill = null;
+function fitStage() {
+  var stage = $('stage'), bill = stage.querySelector('.bill');
+  if (!bill) return;
+  var w = stage.clientWidth;
+  var scale = w / bill.offsetWidth;
+  bill.style.transform = 'scale(' + scale + ')';
+  stage.style.height = (bill.offsetHeight * scale) + 'px';
+}
+function setStatus(msg, cls) { var s = $('status'); s.textContent = msg; s.className = 'status' + (cls ? ' ' + cls : ''); }
+
+function generate() {
+  var name = $('custName').value.trim();
+  var ok = true;
+  $('custName').classList.toggle('bad', !name); $('nameErr').style.display = name ? 'none' : 'block';
+  if (!name) ok = false;
+  var t = compute();
+  $('itemsErr').style.display = t.items.length ? 'none' : 'block';
+  if (!t.items.length) ok = false;
+  if (!ok) { (!name ? $('custName') : $('items')).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+
+  var f = collectForm();
+  currentBill = Object.assign({}, f, t, { name: name, dest: f.dest.trim(), dalal: f.dalal.trim(), haste: f.haste.trim(), lorry: f.lorry.trim(), billNo: f.billNo.trim() });
+  generatedBillNo = currentBill.billNo;
+
+  $('billHolder').innerHTML = billHTML(currentBill);
+  document.body.classList.add('show-bill');
+  window.scrollTo(0, 0);
+  var bill = $('billHolder').querySelector('.bill');
+  $('fallback').style.display = 'none'; $('fallback').innerHTML = '';
+  setStatus('Preparing download…');
+  var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  ready.then(ensureLibs).then(function () {
+    fitRows(bill); fitStage();
+    return prepareExports();
+  }).then(function () { setStatus('Ready. Tap Download to save the bill.', 'ok'); })
+    .catch(function (e) { console.warn(e); fitRows(bill); fitStage(); setStatus('Could not prepare file: ' + ((e && e.message) || e), 'bad'); });
+  fitRows(bill); fitStage();
+}
+
+/* ---------- export (PNG / PDF) ---------- */
+var ex = { png: null, pdf: null, promise: null };
+function loadScript(src) {
+  return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error('load failed ' + src)); }; document.head.appendChild(s); });
+}
+function ensureLibs() {
+  var jobs = [];
+  if (!window.html2canvas) jobs.push(loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js').catch(function () { return loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'); }));
+  if (!(window.jspdf && window.jspdf.jsPDF)) jobs.push(loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js').catch(function () { return loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js'); }).catch(function () {}));
+  return Promise.all(jobs).then(function () {
+    if (!window.html2canvas) throw new Error('Image library failed to load (connect to internet once)');
+  });
+}
+function renderCanvas() {
+  var host = $('exportHost');
+  host.innerHTML = billHTML(currentBill);
+  var bill = host.querySelector('.bill');
+  fitRows(bill);
+  return window.html2canvas(bill, { scale: 3, backgroundColor: '#ffffff', useCORS: true, logging: false, width: bill.offsetWidth, height: bill.offsetHeight })
+    .then(function (canvas) { host.innerHTML = ''; return canvas; }, function (e) { host.innerHTML = ''; throw e; });
+}
+function canvasToBlob(canvas, type) {
+  return new Promise(function (res, rej) {
+    if (canvas.toBlob) canvas.toBlob(function (b) { b ? res(b) : rej(new Error('PNG encode failed')); }, type);
+    else { try { var u = canvas.toDataURL(type); var bin = atob(u.split(',')[1]); var arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); res(new Blob([arr], { type: type })); } catch (e) { rej(e); } }
+  });
+}
+function prepareExports() {
+  ex = { png: null, pdf: null, promise: null };
+  var p = renderCanvas().then(function (canvas) {
+    window.__lastCanvasSize = [canvas.width, canvas.height];
+    var pdfBlob = null;
+    if (window.jspdf && window.jspdf.jsPDF) {
+      var pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a5', compress: true });
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 148, 210, undefined, 'FAST');
+      pdfBlob = pdf.output('blob');
+    }
+    return canvasToBlob(canvas, 'image/png').then(function (png) { ex.png = png; ex.pdf = pdfBlob; });
+  });
+  ex.promise = p;
+  return p;
+}
+function fileBase() {
+  var c = (currentBill && currentBill.name || 'Customer').replace(/[^\p{L}\p{M}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '-');
+  var dt = currentBill && currentBill.date ? fmtDate(currentBill.date).replace(/\//g, '-') : '';
+  var bn = currentBill && currentBill.billNo ? '-' + String(currentBill.billNo).replace(/[^\w-]/g, '') : '';
+  return 'Ganga-Laxmi-Bill' + bn + '-' + c + (dt ? '-' + dt : '');
+}
+function saveBlob(blob, filename) {
+  var nav = window.navigator;
+  if (nav.msSaveOrOpenBlob) { nav.msSaveOrOpenBlob(blob, filename); return; }
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { a.remove(); }, 1000);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+}
+function isIOS() { return /iP(hone|ad|od)/.test(navigator.platform) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
+
+function doDownload(kind) {
+  var ext = kind === 'pdf' ? '.pdf' : '.png';
+  var btn = kind === 'pdf' ? $('dlPdf') : $('dlPng');
+  function go() {
+    var blob = kind === 'pdf' ? ex.pdf : ex.png;
+    if (!blob) { setStatus(kind === 'pdf' ? 'PDF not available. Use Print → Save as PDF.' : 'Image not ready.', 'bad'); return; }
+    saveBlob(blob, fileBase() + ext);
+    markGenerated();
+    setStatus('Downloaded ' + fileBase() + ext + (isIOS() ? ' — on iPhone see Files → Downloads, or use Share.' : ''), 'ok');
+    if (isIOS() && kind === 'png') showIOSFallback(blob);
+  }
+  if (kind === 'pdf' ? ex.pdf : ex.png) { go(); return; }
+  btn.disabled = true; setStatus('Preparing ' + kind.toUpperCase() + '…');
+  Promise.resolve(ex.promise || ensureLibs().then(prepareExports)).then(function () { btn.disabled = false; go(); })
+    .catch(function (e) { btn.disabled = false; setStatus('Failed: ' + ((e && e.message) || e), 'bad'); });
+}
+function showIOSFallback(blob) {
+  var fb = $('fallback');
+  var url = URL.createObjectURL(blob);
+  fb.innerHTML = '<p>If the file did not save, touch and hold the image below → “Save to Photos” / “Save to Files”.</p><img alt="Bill" src="' + url + '">';
+  fb.style.display = 'block';
+}
+function doShare() {
+  var btn = $('shareBtn');
+  function go() {
+    if (!ex.png) { setStatus('Image not ready.', 'bad'); return; }
+    var file;
+    try { file = new File([ex.png], fileBase() + '.png', { type: 'image/png' }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      navigator.share({ files: [file], title: 'Ganga Laxmi Traders Bill' }).then(markGenerated).catch(function (e) { if (e && e.name !== 'AbortError') setStatus('Share failed: ' + e.message, 'bad'); });
+    } else {
+      setStatus('Sharing not supported on this browser. Use Download Image instead.', 'bad');
+    }
+  }
+  if (ex.png) { go(); return; }
+  btn.disabled = true;
+  Promise.resolve(ex.promise || ensureLibs().then(prepareExports)).then(function () { btn.disabled = false; go(); }).catch(function (e) { btn.disabled = false; setStatus('Failed: ' + ((e && e.message) || e), 'bad'); });
+}
+function markGenerated() {
+  if (!currentBill) return;
+  var s = String(generatedBillNo || '').trim();
+  var n = parseInt(s, 10);
+  if (isFinite(n) && String(n) === s && n >= nextBillNo()) lsSet(LS_NEXT, String(n + 1));
+}
+function doPrint() {
+  var host = $('printHost');
+  host.innerHTML = billHTML(currentBill);
+  host.style.display = 'block';
+  fitRows(host.querySelector('.bill'));
+  markGenerated();
+  setTimeout(function () { window.print(); }, 80);
+}
+window.addEventListener('afterprint', function () { $('printHost').style.display = 'none'; });
+
+document.addEventListener('input', function (e) { if ($('formView').contains(e.target)) { recalc(); saveDraft(); } });
+$('addItem').addEventListener('click', function () { addItem({}, true); saveDraft(); });
+document.querySelectorAll('#paySeg button').forEach(function (b) { b.addEventListener('click', function () { setPay(b.dataset.v); saveDraft(); }); });
+$('generateBtn').addEventListener('click', generate);
+$('dlPng').addEventListener('click', function () { doDownload('png'); });
+$('dlPdf').addEventListener('click', function () { doDownload('pdf'); });
+$('shareBtn').addEventListener('click', doShare);
+$('printBtn').addEventListener('click', doPrint);
+$('editBtn').addEventListener('click', function () { markGenerated(); document.body.classList.remove('show-bill'); window.scrollTo(0, 0); saveDraft(); });
+$('newBtn').addEventListener('click', function () {
+  if (!confirm('Start a new bill? · नया बिल शुरू करें?')) return;
+  markGenerated();
+  try { localStorage.removeItem(LS_DRAFT); } catch (e) {}
+  applyForm({ billNo: String(nextBillNo()) });
+  currentBill = null;
+  document.body.classList.remove('show-bill'); window.scrollTo(0, 0);
+});
+window.addEventListener('resize', fitStage);
+window.addEventListener('orientationchange', function () { setTimeout(fitStage, 200); });
+
+var draft = null;
+try { draft = JSON.parse(lsGet(LS_DRAFT, 'null')); } catch (e) {}
+if (draft && draft.items) applyForm(draft); else applyForm({});
+if (!$('billDate').value) $('billDate').value = todayISO();
+
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+window.GLT = { compute: compute, fmtDate: fmtDate, num: num, ex: function () { return ex; }, bill: function () { return currentBill; } };
+})();
+</script>
+</body>
+</html>
