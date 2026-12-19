@@ -116,6 +116,9 @@ body.show-bill #billView { display: block; }
 .bill .num { font-family: "Noto Sans", sans-serif; }
 .bill .v { font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-weight: 700; color: #14204a; display: flex; align-items: flex-end; padding-bottom: 0.4mm; white-space: nowrap; overflow: hidden; }
 .bill .meta .v { font-size: 4mm; }
+.bill .partyline { justify-content: space-between; gap: 3mm; }
+.bill .partyline .pname { overflow: hidden; white-space: nowrap; min-width: 0; }
+.bill .partyline .pphone { flex: 0 0 auto; margin-left: auto; white-space: nowrap; padding-right: 1mm; }
 .bill .grid-wrap { margin-top: 1.5mm; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .bill .table-box { border: 0.4mm solid var(--ink); border-bottom: none; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .bill .thead { display: grid; grid-template-columns: var(--cols); border-bottom: 0.9mm double var(--ink); height: 7.5mm; }
@@ -188,6 +191,10 @@ body.show-bill #billView { display: block; }
     <div class="field">
       <label for="dest">Destination · गंतव्य</label>
       <input id="dest" type="text" autocomplete="off" placeholder="e.g. नेवरी / Nevari">
+    </div>
+    <div class="field">
+      <label for="custPhone">Customer Phone · ग्राहक का फोन</label>
+      <input id="custPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="Phone no. (optional)">
     </div>
   </section>
 
@@ -371,7 +378,7 @@ function recalc() {
 
 function collectForm() {
   return {
-    name: $('custName').value, dest: $('dest').value, date: $('billDate').value, billNo: $('billNo').value,
+    name: $('custName').value, dest: $('dest').value, phone: $('custPhone').value, date: $('billDate').value, billNo: $('billNo').value,
     dalal: $('dalal').value, haste: $('haste').value, lorry: $('lorry').value, sgst: $('sgst').value, cgst: $('cgst').value,
     freight: $('freight').value, pay: payStatus,
     items: Array.prototype.map.call(document.querySelectorAll('#items .item'), function (c) {
@@ -386,7 +393,7 @@ function setPay(v) {
 }
 function applyForm(f) {
   f = f || {};
-  $('custName').value = f.name || ''; $('dest').value = f.dest || '';
+  $('custName').value = f.name || ''; $('dest').value = f.dest || ''; $('custPhone').value = f.phone || '';
   $('billDate').value = f.date || todayISO();
   $('billNo').value = (f.billNo !== undefined && f.billNo !== '') ? f.billNo : String(nextBillNo());
   $('dalal').value = f.dalal || ''; $('haste').value = f.haste || ''; $('lorry').value = f.lorry || '';
@@ -404,6 +411,7 @@ function billHTML(d) {
     return '<div class="brow"><div>' + esc(it.name) + '</div><div>' + fmtNum(it.qty) + '</div><div>' + esc(it.brand) + '</div><div></div><div>' + fmtNum(it.weight) + '</div><div>' + fmtNum(it.rate) + '</div><div class="amt-cell">' + fmtNum(it.amount) + '</div></div>';
   }).join('');
   var party = d.name + (d.dest ? ' (' + d.dest + ')' : '');
+  var phone = (d.phone || '').trim();
   return '<div class="bill">' +
   '<div class="topbar"><div class="l">Mob. : <span class="num">9770066836</span> (Jagdish)</div>' +
   '<div class="c">॥ श्री साँवरिया सेठ ॥<br>न्याय क्षेत्र इन्दौर रहेगा ।</div>' +
@@ -416,7 +424,7 @@ function billHTML(d) {
   '<div class="row"><span class="lbl">बिल नं.</span><span class="fill v" data-field="bill_no">' + esc(d.billNo) + '</span>' +
   '<span class="gstin">GSTIN : <span class="num">23AHPPM5362D1ZD</span></span><span class="fill"></span>' +
   '<span class="lbl">दिनांक</span><span class="uline v" data-field="date" style="width:24mm">' + esc(fmtDate(d.date)) + '</span></div>' +
-  '<div class="row"><span class="lbl">मेसर्स</span><span class="fill uline v" data-field="party">' + esc(party) + '</span></div>' +
+  '<div class="row"><span class="lbl">मेसर्स</span><span class="fill uline v partyline" data-field="party"><span class="pname">' + esc(party) + '</span>' + (phone ? '<span class="pphone">मो. <span class="num">' + esc(phone) + '</span></span>' : '') + '</span></div>' +
   '<div class="row"><span class="lbl">दलाल</span><span class="fill uline v" data-field="dalal">' + esc(d.dalal) + '</span>' +
   '<span class="lbl">हस्ते</span><span class="fill uline v" data-field="haste">' + esc(d.haste) + '</span>' +
   '<span class="lbl">ला. नं.</span><span class="fill uline v" data-field="lorry_no" style="flex:0.8">' + esc(d.lorry) + '</span></div>' +
@@ -491,7 +499,7 @@ function generate() {
   if (!ok) { (!name ? $('custName') : $('items')).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
 
   var f = collectForm();
-  currentBill = Object.assign({}, f, t, { name: name, dest: f.dest.trim(), dalal: f.dalal.trim(), haste: f.haste.trim(), lorry: f.lorry.trim(), billNo: f.billNo.trim() });
+  currentBill = Object.assign({}, f, t, { name: name, dest: f.dest.trim(), phone: (f.phone || '').trim(), dalal: f.dalal.trim(), haste: f.haste.trim(), lorry: f.lorry.trim(), billNo: f.billNo.trim() });
   generatedBillNo = currentBill.billNo;
 
   $('billHolder').innerHTML = billHTML(currentBill);
